@@ -22,5 +22,17 @@
     "deploy": "7b572a78156f248e35856619dda56f92994022c9551bff16e56f4bd7c944d36e",
     "approve": "0cf5c1020bf43d5bec346826761368c03e9b241be592f13bdd720329b982a70c",
     "failedMigration": "46e6968f38654ec9bd00b85a77550c9d1610a4bdda879ce73372a08ad223ef6a"
+  },
+  "cleanClone": {
+    "receiver": "CA7YTCXKAXSJKL6LZFNH3R35EONDH2PO2PJXYCP42OIQM2YSZ52MII6E",
+    "user": "GA63BGUMKRHFJFIOUN2PRRNNPIBM6G7OR4UTLAMFLEF4DRF6R2WLPRFO",
+    "ledger": 6299793,
+    "transactions": {
+      "friendbot": "c81a4911ff1fae4cd464513568a0fc79cd2353793be343c6207a6d628c203369",
+      "trustline": "e43f39392d9e4e23ae731b951bc787a0d571cbdc1c00370229aec7a0dcef67d5",
+      "open": "b6b1dcc3644016abda28c3095a2dc8fd95dea54c12c108271c2bfff8c80530c4",
+      "approve": "ab9b3691d73af9a05d2f44b61c0c2054b8768e7ef867aef273e9fb5cba34e17a",
+      "migrate": "62f1a1119715eb080ca2ddcad23fd43ba6c167c323b6c2097d26cc5544dc2d7e"
+    }
   }
 }
