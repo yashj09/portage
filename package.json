@@ -7,6 +7,8 @@
   "packageManager": "pnpm@12.16.1",
   "scripts": {
     "portage": "node --experimental-strip-types cli/index.ts",
+    "demo": "node --experimental-strip-types cli/index.ts demo",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

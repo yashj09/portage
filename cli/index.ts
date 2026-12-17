@@ -1,3 +1,4 @@
+import { demo } from "./demo.ts";
 import { parseArgs } from "node:util";
 import { buildPlan } from "./plan.ts";
 import { migrate, printPlan } from "./migrate.ts";
@@ -14,12 +15,14 @@ async function main() {
   });
   const { from, to, user, source } = values;
   const command = positionals.length === 1 && positionals[0];
-  if (command === "plan" && from && to && user) {
+  if (command === "demo") {
+    await demo();
+  } else if (command === "plan" && from && to && user) {
     printPlan(buildPlan(await snapshot(user, from, to)));
   } else if (command === "migrate" && from && to && source) {
     await migrate(signer(source), from, to);
   } else {
-    throw Error("Usage: portage plan --from POOL --to POOL --user G... | migrate --from POOL --to POOL --source ALIAS|env");
+    throw Error("Usage: portage demo | plan --from POOL --to POOL --user G... | migrate --from POOL --to POOL --source ALIAS|env");
   }
 }
 
