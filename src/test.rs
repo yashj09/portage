@@ -125,7 +125,7 @@ impl Case {
         PortageClient::new(&self.env, &self.receiver)
     }
 
-    fn check(&self, withdrawals: &[(u32, i128)]) {
+    fn check(&self, withdrawals: &[(u32, i128, i128)]) {
         let env = &self.env;
         let mut expected = vec![
             env,
@@ -136,8 +136,8 @@ impl Case {
             },
         ];
         let mut collateral = Vec::new(env);
-        for &(index, amount) in withdrawals {
-            collateral.push_back((self.assets.get(index).unwrap(), amount - 1));
+        for &(index, amount, actual) in withdrawals {
+            collateral.push_back((self.assets.get(index).unwrap(), actual));
             expected.push_back(Request {
                 request_type: 3,
                 address: self.assets.get(index).unwrap(),
@@ -194,13 +194,13 @@ impl Case {
 #[test]
 fn one_collateral() {
     let e = Env::default();
-    Case::new(&e, map![&e, (0, 13)], map![&e, (1, 100)]).check(&[(0, 20)]);
+    Case::new(&e, map![&e, (0, 13)], map![&e, (1, 100)]).check(&[(0, 26, 19)]);
 }
 
 #[test]
 fn two_collaterals() {
     let e = Env::default();
-    Case::new(&e, map![&e, (2, 4), (0, 13)], map![&e, (1, 100)]).check(&[(0, 20), (2, 9)]);
+    Case::new(&e, map![&e, (2, 4), (0, 13)], map![&e, (1, 100)]).check(&[(0, 26, 19), (2, 12, 8)]);
 }
 
 #[test]
@@ -242,4 +242,16 @@ fn partial_repayment_rolls_back() {
         Err(Ok(Error::IncompleteMigration))
     );
     assert_eq!(token::Client::new(&e, &c.debt).balance(&c.receiver), 107);
+}
+
+#[test]
+fn signed_limit_survives_accrual() {
+    let shares = 5_956_796_544;
+    let simulated = withdrawal_limit(shares, 3_357_527_989_824).unwrap();
+    assert_eq!(simulated, 4 * shares);
+    assert_eq!(withdrawal_limit(shares, 3_357_530_000_000), Ok(simulated));
+    assert_eq!(
+        withdrawal_limit(i128::MAX / RATE_SCALE, RATE_SCALE),
+        Err(Error::AmountOverflow)
+    );
 }

@@ -36,6 +36,16 @@ pub struct Migrated {
     pub collateral: Vec<(Address, i128)>,
 }
 
+// The signed nested call must survive interest accrual between simulation and inclusion.
+// Blend caps this whole-rate upper bound at the actual balance.
+fn withdrawal_limit(shares: i128, rate: i128) -> Result<i128, Error> {
+    let limit = shares
+        .checked_mul(rate / RATE_SCALE + 1)
+        .ok_or(Error::AmountOverflow)?;
+    limit.checked_mul(RATE_SCALE).ok_or(Error::AmountOverflow)?;
+    Ok(limit)
+}
+
 #[contract]
 pub struct Portage;
 
@@ -84,10 +94,9 @@ impl Portage {
             let rate = pool.get_reserve(&address).data.b_rate;
             let full = shares.checked_mul(rate).ok_or(Error::AmountOverflow)? / RATE_SCALE;
             collateral.push_back((address.clone(), full));
-            // One unit above the rounded balance triggers Blend's cap and burns every share.
             requests.push_back(Request {
                 address,
-                amount: full + 1,
+                amount: withdrawal_limit(shares, rate)?,
                 request_type: WITHDRAW_COLLATERAL,
             });
         }
